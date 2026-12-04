@@ -1,4 +1,4 @@
-aiven_project_name = "SEU-PROJETO-AQUI"
+aiven_project_name = "Microcredito"
 service_name       = "pg-microcredito"
 cloud_name         = "do-sfo"
 pg_plan            = "free-1-1gb"
