@@ -1,4 +1,3 @@
-# Blueprint do Render: New + > Blueprint > escolha este repositorio
 services:
   - type: web
     name: dashboard-microcredito
@@ -10,4 +9,4 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: DATABASE_URL
-        sync: false   # voce cola a URI da Aiven no painel do Render (nao fica no codigo)
+        sync: false
