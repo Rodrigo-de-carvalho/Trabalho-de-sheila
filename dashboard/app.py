@@ -1,9 +1,3 @@
-"""Dashboard - Acesso a Microcrédito e Inclusão Financeira Regional (SCR/BCB 2025).
-
-Lê do Aiven PostgreSQL (st.secrets['DATABASE_URL'] ou env DATABASE_URL).
-Sem URL configurada, ou se o banco estiver indisponível, usa os arquivos locais
-da pasta data/ (modo demonstração/offline).
-"""
 import os
 import pandas as pd
 import plotly.express as px
@@ -13,7 +7,6 @@ st.set_page_config(page_title="Microcrédito e Inclusão Financeira", layout="wi
 
 PASTA_DADOS = os.path.join(os.path.dirname(__file__), "..", "data")
 
-# Nomes exibidos nos eixos e legendas dos gráficos (em vez dos nomes técnicos das colunas)
 ROTULOS = {
     "regiao": "Região",
     "perfil": "Perfil",
@@ -33,12 +26,10 @@ ROTULOS = {
 
 
 def br(valor, casas=1):
-    """Formata número no padrão brasileiro: 7.444,3"""
     return f"{valor:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def grafico(fig):
-    """Exibe o gráfico com vírgula decimal e ponto de milhar (padrão brasileiro)."""
     fig.update_layout(separators=",.")
     st.plotly_chart(fig, width="stretch")
 
@@ -52,7 +43,6 @@ def get_url():
 
 @st.cache_data(ttl=3600, show_spinner="Consultando base...")
 def consultar_banco(sql):
-    """Consulta o Aiven. Se falhar, a exceção não fica em cache e a próxima visita tenta de novo."""
     import psycopg2
     with psycopg2.connect(get_url(), connect_timeout=10) as conn:
         return pd.read_sql(sql, conn)
@@ -80,7 +70,6 @@ def carregar():
     df["data_base"] = pd.to_datetime(df["data_base"])
     for c in ["carteira_ativa", "carteira_inadimplencia", "ativo_problematico", "carteira_vencida"]:
         df[c] = df[c].astype(float)
-    # o ETL antigo gravou este rótulo sem acento; corrige na exibição
     for c in ["regiao", "porte"]:
         df[c] = df[c].replace("Nao informado", "Não informado")
     df["perfil"] = df["perfil_microcredito"].map({True: "Perfil microcrédito", False: "Demais"})
@@ -88,12 +77,11 @@ def carregar():
 
 
 def carregar_ibge():
-    """Famílias por sexo e cor ou raça da pessoa responsável, por UF (IBGE Censo 2022)."""
     if get_url():
         try:
             return consultar_banco("SELECT uf, sexo, cor_raca, familias FROM ibge_familias_uf")
         except Exception:
-            pass  # tabela ainda não carregada ou banco fora do ar: usa o CSV do repositório
+            pass
     path = os.path.join(PASTA_DADOS, "ibge_familias_uf.csv")
     return pd.read_csv(path) if os.path.exists(path) else None
 
@@ -104,7 +92,6 @@ ibge = carregar_ibge()
 st.title("Acesso a Microcrédito e Inclusão Financeira Regional")
 st.caption(f"Fonte: SCR - Banco Central do Brasil (dados abertos), 2025 e IBGE - Censo 2022 | Conectado a: {origem}")
 
-# ---------- filtros dinâmicos ----------
 with st.sidebar:
     st.header("Filtros")
     meses = sorted(df["data_base"].dt.strftime("%Y-%m").unique())
@@ -128,7 +115,7 @@ if f.empty:
     st.stop()
 
 ult = f["data_base"].max()
-snap = f[f["data_base"] == ult]   # carteira e saldo (estoque): usa o último mês do período
+snap = f[f["data_base"] == ult]
 
 
 def taxa(d):
@@ -143,7 +130,6 @@ k3.metric("Inadimplência (>90 dias)", f"{br(taxa(snap), 2)}%")
 k4.metric("Inadimplência perfil microcrédito", f"{br(taxa(snap[snap['perfil_microcredito']]), 2)}%")
 st.caption(f"Indicadores de estoque referem-se a {ult:%m/%Y} (último mês do período selecionado).")
 
-# ---------- métricas analíticas ----------
 st.subheader("1. Distribuição regional do crédito")
 reg = snap.groupby(["regiao", "perfil"], as_index=False)["carteira_ativa"].sum()
 reg["R$ bi"] = reg["carteira_ativa"] / 1e9
@@ -177,7 +163,6 @@ with c2:
     s = snap[snap["perfil_microcredito"]].groupby("segmento", as_index=False)["carteira_ativa"].sum()
     grafico(px.pie(s, names="segmento", values="carteira_ativa", hole=0.4, labels=ROTULOS))
 
-# ---------- recorte interseccional gênero x raça (ODS 5 e 18) ----------
 st.subheader("7. Gênero x raça (ODS 5 e 18): perfil das famílias e acesso ao microcrédito por UF")
 if ibge is None or ibge.empty:
     st.info("Dados do IBGE não encontrados. Rode `python etl/ibge_censo.py` para gerar data/ibge_familias_uf.csv.")
