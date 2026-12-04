@@ -1,1 +1,4 @@
 aiven_project_name = "SEU-PROJETO-AQUI"
+service_name       = "pg-microcredito"
+cloud_name         = "do-sfo"
+pg_plan            = "free-1-1gb"

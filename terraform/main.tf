@@ -16,7 +16,6 @@ resource "aiven_pg" "microcredito" {
   service_name = var.service_name
   cloud_name   = var.cloud_name
   plan         = var.pg_plan
-
   termination_protection = false
 }
 
