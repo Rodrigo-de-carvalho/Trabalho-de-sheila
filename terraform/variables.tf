@@ -1,5 +1,5 @@
 variable "aiven_api_token" {
-  description = "Token de API da Aiven (use TF_VAR_aiven_api_token, nunca commite)"
+  description = "Token de API da Aiven"
   type        = string
   sensitive   = true
 }
@@ -16,13 +16,13 @@ variable "service_name" {
 }
 
 variable "cloud_name" {
-  description = "Cloud/regiao do free tier (DigitalOcean San Francisco, confirmado na console)"
+  description = "Cloud/regiao do free tier"
   type        = string
   default     = "do-sfo"
 }
 
 variable "pg_plan" {
-  description = "Plano do PostgreSQL. Gratuito: free-1-1gb (confira o nome atual na console)"
+  description = "Plano do PostgreSQL. Gratuito: free-1-1gb"
   type        = string
   default     = "free-1-1gb"
 }
