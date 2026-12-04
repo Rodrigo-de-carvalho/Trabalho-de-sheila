@@ -1,18 +1,3 @@
-"""ETL - Etapa 1b: baixa do IBGE (Censo 2022) as famílias por sexo e cor ou raça
-da pessoa responsável, por UF. É o recorte de gênero x raça (ODS 5 e 18) que a
-base do SCR não tem.
-
-Fonte oficial: IBGE/SIDRA, tabela 10176 (Censo Demográfico 2022)
-https://sidra.ibge.gov.br/tabela/10176
-
-Uso:
-    python etl/ibge_censo.py --output data/ibge_familias_uf.csv
-
-Tratamentos:
-  * código IBGE da UF -> sigla (para cruzar com o SCR, que usa a sigla);
-  * "-" / "..." do SIDRA (valor inexistente ou sigiloso) -> 0;
-  * mantém só os totais de número de componentes e de nível de instrução.
-"""
 import argparse
 import csv
 import json
@@ -21,10 +6,10 @@ import urllib.request
 
 URL = (
     "https://apisidra.ibge.gov.br/values/t/10176/n3/all/v/1677/p/2022"
-    "/c12088/9963"            # número de componentes: total
-    "/c11807/95418,95419"     # sexo da pessoa responsável: homens, mulheres
-    "/c12252/104809,104810,104811,104812,104813,104814"  # cor ou raça (sem o total)
-    "/c512/77735"             # nível de instrução: total
+    "/c12088/9963"
+    "/c11807/95418,95419"
+    "/c12252/104809,104810,104811,104812,104813,104814"
+    "/c512/77735"
     "?formato=json"
 )
 
@@ -41,7 +26,7 @@ def baixar():
     with urllib.request.urlopen(req, timeout=60) as resp:
         linhas = json.load(resp)
     cab, dados = linhas[0], linhas[1:]
-    col = {v: k for k, v in cab.items()}  # nome da coluna -> chave (D1C, D4N...)
+    col = {v: k for k, v in cab.items()}
     saida = []
     for r in dados:
         valor = r["V"]

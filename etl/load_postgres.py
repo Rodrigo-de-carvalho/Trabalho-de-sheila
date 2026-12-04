@@ -1,10 +1,3 @@
-"""ETL - Etapa 2: carrega o parquet agregado no Aiven for PostgreSQL.
-
-Uso:
-    export DATABASE_URL="postgres://avnadmin:SENHA@HOST:PORTA/defaultdb?sslmode=require"
-    python etl/load_postgres.py
-A URL vem do 'terraform output -raw pg_service_uri' (nunca fica no codigo).
-"""
 import argparse, io, os, sys
 import duckdb, psycopg2
 
@@ -26,18 +19,17 @@ def main():
 
     buf = io.StringIO()
     df = duckdb.connect().execute(f"SELECT {', '.join(COLS)} FROM '{a.parquet}' ORDER BY data_base, uf").df()
-    df["numero_operacoes"] = df["numero_operacoes"].astype("Int64")  # evita "123.0" no COPY
+    df["numero_operacoes"] = df["numero_operacoes"].astype("Int64")
     df.to_csv(buf, index=False, header=False, na_rep="")
     buf.seek(0)
 
     with psycopg2.connect(url) as conn, conn.cursor() as cur:
         cur.execute(open(a.schema, encoding="utf-8").read())
-        cur.execute("TRUNCATE fato_credito RESTART IDENTITY")  # idempotente: pode rodar de novo
+        cur.execute("TRUNCATE fato_credito RESTART IDENTITY")
         cur.copy_expert(
             f"COPY fato_credito ({', '.join(COLS)}) FROM STDIN WITH (FORMAT csv)", buf)
         cur.execute("SELECT COUNT(*), pg_size_pretty(pg_total_relation_size('fato_credito')) FROM fato_credito")
         n, size = cur.fetchone()
-        # recorte de gênero x raça (IBGE Censo 2022), gerado por etl/ibge_censo.py
         n_ibge = 0
         if os.path.exists(a.ibge):
             cur.execute("TRUNCATE ibge_familias_uf")

@@ -1,15 +1,3 @@
-"""ETL - Etapa 1: le os CSVs do SCR (Banco Central), limpa e agrega.
-
-Uso:
-    python etl/transform.py --input CAMINHO_DOS_CSVS --output data/scr_agregado.parquet
-
-Tratamentos aplicados (criterio "qualidade do ETL"):
-  * tipagem: datas -> DATE, valores com virgula decimal -> DOUBLE
-  * nulos: numero_de_operacoes = -1 (dado sigiloso/mascarado pelo BCB) vira NULL;
-           'Indisponível' em porte vira 'Não informado'
-  * enriquecimento: UF -> regiao, faixa de renda/porte unificada, flag de microcredito (proxy)
-  * agregacao: remove cnae/submodalidade/indexador para caber nos 1 GB do plano free
-"""
 import argparse
 import glob
 import os
@@ -42,7 +30,6 @@ def build_sql(files_glob: str) -> str:
         CASE WHEN porte LIKE 'Indispon%' THEN 'Não informado' ELSE porte END AS porte,
         modalidade,
         origem,
-        -- microcredito (proxy): PJ micro/pequena empresa ou PF ate 2 salarios minimos
         (  (cliente = 'PJ' AND porte IN ('Micro','Pequeno'))
         OR (cliente = 'PF' AND (porte LIKE 'At_ 1 sal%' OR porte LIKE 'Mais de 1 a 2 sal%' OR porte = 'Sem rendimento'))
         )                                                         AS perfil_microcredito,
