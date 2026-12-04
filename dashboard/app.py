@@ -206,9 +206,9 @@ else:
                    "Análise por estado (ecológica): o SCR não informa sexo nem raça de quem toma o crédito, "
                    "então o cruzamento é feito pelo perfil das famílias de cada UF. Correlação não indica causa.")
 
-with st.expander("Limitações metodológicas (leia)"):
+with st.expander("Limitações metodológicas"):
     st.markdown(
-        "- A base pública do SCR **não traz sexo nem raça/cor** do tomador; o recorte demográfico do crédito usa **PF/PJ, porte e faixa de renda**.\n"
+        "- A base pública do SCR **não traz sexo nem raça/cor** do tomador; o recorte demográfico do crédito usa PF/PJ, porte e faixa de renda.\n"
         "- O recorte de **gênero x raça** (seção 7) vem do **IBGE, Censo 2022 (tabela 10176)** e é cruzado com o crédito **por UF**: mostra onde há mais famílias chefiadas por mulheres negras, não quem recebeu cada empréstimo.\n"
         "- 'Perfil microcrédito' é uma **aproximação** (não há campo oficial de microcrédito nesta base).\n"
         "- Valores de `numero_de_operacoes` = -1 são sigilosos no original e foram tratados como nulos.")
