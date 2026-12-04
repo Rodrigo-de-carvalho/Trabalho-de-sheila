@@ -4,6 +4,7 @@ import json
 import os
 import urllib.request
 
+
 URL = (
     "https://apisidra.ibge.gov.br/values/t/10176/n3/all/v/1677/p/2022"
     "/c12088/9963"

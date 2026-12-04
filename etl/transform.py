@@ -11,6 +11,7 @@ REGIOES = {
     "Sul": ["PR", "RS", "SC"],
 }
 
+
 def build_sql(files_glob: str) -> str:
     regiao_case = "CASE uf " + " ".join(
         f"WHEN '{u}' THEN '{r}'" for r, ufs in REGIOES.items() for u in ufs
@@ -45,6 +46,7 @@ def build_sql(files_glob: str) -> str:
     HAVING SUM({num('carteira_ativa')}) > 0
     """
 
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, help="pasta com scrdata_*.csv")
@@ -58,6 +60,7 @@ def main():
     con.execute(f"COPY ({build_sql(pattern)}) TO '{a.output}' (FORMAT PARQUET, COMPRESSION ZSTD)")
     n = con.execute(f"SELECT COUNT(*) FROM '{a.output}'").fetchone()[0]
     print(f"OK: {n:,} linhas agregadas -> {a.output}")
+
 
 if __name__ == "__main__":
     main()

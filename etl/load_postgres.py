@@ -1,9 +1,15 @@
-import argparse, io, os, sys
-import duckdb, psycopg2
+import argparse
+import io
+import os
+import sys
+
+import duckdb
+import psycopg2
 
 COLS = ["data_base","uf","regiao","segmento","cliente","porte","modalidade","origem",
         "perfil_microcredito","n_registros","numero_operacoes","carteira_ativa",
         "carteira_inadimplencia","ativo_problematico","carteira_vencida"]
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -41,6 +47,7 @@ def main():
     print(f"OK: {n:,} linhas carregadas ({size} usados no Aiven)")
     print(f"OK: {n_ibge} linhas do IBGE em ibge_familias_uf" if n_ibge else
           f"Aviso: {a.ibge} nao encontrado; rode etl/ibge_censo.py para o recorte de genero x raca")
+
 
 if __name__ == "__main__":
     main()
